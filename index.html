@@ -887,55 +887,58 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
     var addr = orderAddress.value.trim();
     var phone = orderPhone.value.trim();
     var req = orderRequest.value.trim();
+    var SEP = '━━━━━━━━━━━━━━';
     var lines = [];
-    lines.push('[김경영 주문서]');
+    lines.push('📦 김경영 주문서');
+    lines.push(SEP);
     lines.push('');
     var lastShop = '';
     cart.forEach(function (e, idx) {
       var shopLabel = e.shopName || e.shopShort;
       if (shopLabel !== lastShop) {
         if (idx > 0) lines.push('');
-        lines.push('■ ' + shopLabel);
+        lines.push('🏪 ' + shopLabel);
+        lines.push('');
         lastShop = shopLabel;
       } else if (idx > 0) {
         lines.push('');
       }
-      lines.push('• ' + e.name + optionSuffix(e.option));
+      lines.push('▸ ' + e.name + optionSuffix(e.option));
       if (e.choices && e.choices.length) {
         e.choices.forEach(function (ch) {
-          lines.push('  - ' + ch);
+          lines.push('  · ' + ch);
         });
       }
       if (e.memo) {
-        lines.push('  - 메모: ' + e.memo);
+        lines.push('  · 메모: ' + e.memo);
       }
-      lines.push('  수량 ' + e.qty + '개 / ' + formatWon(e.price * e.qty));
+      lines.push('  → ' + e.qty + '개  ' + formatWon(e.price * e.qty));
     });
     lines.push('');
-    lines.push('--------------------');
+    lines.push(SEP);
+    lines.push('💰 총 합계: ' + formatWon(cartTotal()) + ' (' + cartCount() + '개)');
+    lines.push(SEP);
     lines.push('');
-    lines.push('총 합계: ' + formatWon(cartTotal()) + ' (총 ' + cartCount() + '개)');
-    lines.push('');
-    lines.push('[배달 주소]');
+    lines.push('📍 배달 주소');
     lines.push(addr || '(입력 전)');
     lines.push('');
-    lines.push('[수저 · 젓가락]');
+    lines.push('🍴 수저 · 젓가락');
     lines.push(orderUtensil === 'O' ? 'O (필요해요)' : 'X (안 주셔도 돼요)');
     if (phone) {
       lines.push('');
-      lines.push('[연락처]');
+      lines.push('📞 연락처');
       lines.push(phone);
     }
     if (req) {
       lines.push('');
-      lines.push('[요청사항]');
+      lines.push('📝 요청사항');
       lines.push(req);
     }
     lines.push('');
-    lines.push('[입금 계좌]');
+    lines.push('🏦 입금 계좌');
     lines.push(ACCOUNT.bank + ' ' + ACCOUNT.number);
-    lines.push('예금주: ' + ACCOUNT.owner);
-    lines.push('※ 입금 확인 후 조리가 시작됩니다.');
+    lines.push('예금주 ' + ACCOUNT.owner);
+    lines.push('(입금 확인 후 조리 시작)');
     return lines.join('\n');
   }
 
