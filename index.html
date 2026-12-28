@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>김경영 통합 메뉴판</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F2F5;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --accent: #E11D48;
+  --accent-bg: #FFF1F2;
+  --ok: #15803D;
+  --ok-bg: #EAF6EE;
+  --warn: #B45309;
+  --warn-bg: #FEF4E2;
+  --radius-card: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --accent: #FB7185;
+    --accent-bg: rgb(244 63 94 / .18);
+    --ok: #4ADE80;
+    --ok-bg: rgb(74 222 128 / .15);
+    --warn: #FBBF24;
+    --warn-bg: rgb(251 191 36 / .15);
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--ground); color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all; overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap {
+  max-width: 720px; margin: 0 auto;
+  padding: 16px 14px calc(108px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+}
+.head h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.head p { margin: 4px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.4; }
+
+.brand-tabs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+}
+.brand-btn {
+  border: none; border-radius: 14px; padding: 10px 6px;
+  background: var(--card); color: var(--quiet);
+  font: inherit; font-size: 12.5px; font-weight: 700;
+  cursor: pointer; transition: transform 110ms ease-out;
+}
+.brand-btn:active { transform: scale(0.96); }
+.brand-btn.active { background: var(--key); color: var(--on-key); }
+
+.info-card {
+  background: var(--card); border-radius: var(--radius-card);
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+}
+.info-name { font-size: 16px; font-weight: 800; }
+.info-hours { font-size: 12.5px; color: var(--quiet); }
+
+.search {
+  width: 100%; height: 42px; border: none; border-radius: 12px;
+  background: var(--card); color: var(--text);
+  padding: 0 14px; font: inherit; font-size: 14px; outline: none;
+}
+.search::placeholder { color: var(--faint); }
+
+.chips {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto; height: 34px; padding: 0 12px; border: none; border-radius: 999px;
+  background: var(--card); color: var(--quiet); font: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer;
+}
+.chip.active { background: var(--key); color: var(--on-key); }
+
+.group-block { display: flex; flex-direction: column; gap: 8px; }
+.group-title {
+  font-size: 15px; font-weight: 800; padding: 6px 2px 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.group-count { font-size: 12px; font-weight: 600; color: var(--faint); }
+
+.item-card {
+  background: var(--card); border-radius: var(--radius-card);
+  padding: 12px; display: flex; gap: 12px; align-items: flex-start;
+}
+.item-card.soldout { opacity: 0.56; }
+.thumb {
+  width: 82px; height: 82px; flex: 0 0 82px;
+  border-radius: 14px; overflow: hidden; background: var(--fill);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; color: var(--faint);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.item-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.badge {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  background: var(--warn-bg); color: var(--warn);
+}
+.badge.hot { background: var(--accent-bg); color: var(--accent); }
+.badge.sold { background: var(--fill); color: var(--quiet); }
+.item-name { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.item-desc { font-size: 12px; color: var(--quiet); line-height: 1.38; }
+.item-price { font-size: 15px; font-weight: 800; margin-top: 2px; }
+.item-opt { font-size: 11.5px; color: var(--quiet); line-height: 1.35; }
+
+.empty {
+  text-align: center; padding: 36px 16px; color: var(--quiet); font-size: 14px;
+  background: var(--card); border-radius: var(--radius-card);
+}
+
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--ground) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--fill);
+  z-index: 40;
+}
+.dock-inner {
+  max-width: 720px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+.cta {
+  height: 48px; border-radius: 14px; font-size: 15px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; gap: 6px;
+}
+.cta.call { background: var(--key); color: var(--on-key); }
+.cta.sms { background: var(--card); color: var(--text); border: 1px solid var(--fill); cursor: pointer; font-family: inherit; text-decoration: none; }
+.cta:active { transform: scale(0.98); }
+
+.sheet-bg {
+  position: fixed; inset: 0; background: rgb(0 0 0 / .45);
+  display: none; align-items: flex-end; justify-content: center;
+  z-index: 80;
+}
+.sheet-bg.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 720px; background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+}
+.sheet-title { font-size: 17px; font-weight: 800; }
+.sheet-sub { font-size: 13px; color: var(--quiet); line-height: 1.4; }
+.num-box {
+  background: var(--fill); border-radius: 14px; padding: 16px;
+  font-size: 24px; font-weight: 800; text-align: center;
+  letter-spacing: 0.04em; user-select: all; -webkit-user-select: all;
+}
+.sheet-close {
+  height: 46px; border: none; border-radius: 14px;
+  background: var(--fill); color: var(--text);
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <h1>김경영 통합 메뉴판</h1>
+    <p>배민 기준 메뉴·가격 안내 · 문의 010-5068-8724</p>
+  </header>
+
+  <nav class="brand-tabs" id="brandTabs"></nav>
+
+  <section class="info-card" id="storeInfo"></section>
+
+  <input type="search" class="search" id="searchInput" placeholder="메뉴명 검색 (예: 김치찜, 찜닭, 순살, 떡볶이)">
+
+  <div class="chips" id="catChips"></div>
+
+  <main id="menuList" style="display:flex; flex-direction:column; gap:14px;"></main>
+</div>
+
+<div class="dock">
+  <div class="dock-inner">
+    <a class="cta call" href="tel:01050688724">📞 전화 걸기</a>
+    <a class="cta sms" href="sms:01050688724">💬 문자 보내기</a>
+  </div>
+</div>
+
+<div class="sheet-bg" id="smsSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-title">문자 문의 번호</div>
+    <div class="sheet-sub">아래 번호를 길게 눌러 복사한 뒤 문자 앱으로 보내 주세요.</div>
+    <div class="num-box" id="phoneNum">010-5068-8724</div>
+    <a class="cta call" href="tel:01050688724">📞 바로 전화 걸기</a>
+    <button type="button" class="sheet-close" id="smsClose">닫기</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var STORES = [{"shopId": 14965894, "shopName": "김경영 김치찜연구소", "hours": "월~일 10:00~익일 03:00", "baeminUrl": null, "groups": [{"name": "정말 열심히 연구한 수제 김치찜", "items": [{"name": "푸짐한 삼겹 김치찜", "price": 17900, "priceText": "", "desc": "공기밥 1개 제공", "badge": "인기, 사장님추천", "soldOut": false, "localImg": "img/f00a3ae53731.jpg"}, {"name": "푸짐한 햄 김치찜", "price": 17900, "priceText": "", "desc": "공기밥 1개 제공", "badge": "인기, 사장님추천", "soldOut": false, "localImg": "img/184ec98f32c9.jpg"}, {"name": "푸짐한 우삼겹 김치찜", "price": 18900, "priceText": "1~2인분", "desc": "", "badge": "", "soldOut": false, "localImg": "img/8c8aa3282fa9.jpg"}, {"name": "정말 푸짐한 김치찜(중)", "price": 31900, "priceText": "3~4인", "desc": "본품+공기밥3개 제공", "badge": "인기", "soldOut": false, "localImg": "img/046282bfda94.jpg"}, {"name": "정말 푸짐한 김치찜(중) 단품 공기밥제공x", "price": 30900, "priceText": "3인분", "desc": "양념이 깊게 배도록 푹 쪄 여럿이 둘러앉아 덜어 먹기 좋게 중 크기로 담아낸 김치찜", "badge": "", "soldOut": false, "localImg": "img/26e1ffe74a76.jpg"}, {"name": "정말 많이 푸짐한 김치찜 (대)", "price": 39900, "priceText": "4~5인", "desc": "본품+공기밥3개 제공", "badge": "", "soldOut": false, "localImg": "img/f00a3ae53731.jpg"}, {"name": "정말 많이 푸짐한 김치찜 (대) 단품 공기밥제공x", "price": 38500, "priceText": "4~5인", "desc": "푹 익도록 쪄 여러 사람이 함께 나눠 먹도록 대 크기로 푸짐하게 담아낸 김치찜 한 냄비", "badge": "", "soldOut": false, "localImg": "img/26e1ffe74a76.jpg"}]}, {"name": "정말 열심히 연구한 김치찌개", "items": [{"name": "많이 푸짐한 김치찌개 (중)", "price": 31000, "priceText": "3~4인분", "desc": "뜨끈한 국물이 진하게 우러나도록 끓여 밥과 함께 떠먹는 중 크기 김치찌개 한 뚝배기", "badge": "", "soldOut": false, "localImg": "img/17f77f93f36b.jpg"}, {"name": "많이 푸짐한 김치찌개 (중) 단품 공기밥제공x", "price": 29500, "priceText": "3~4인분", "desc": "국물이 얼큰하게 우러나도록 끓여 셋이 나눠 떠먹기 좋은 중 크기 김치찌개 한 냄비", "badge": "", "soldOut": false, "localImg": "img/e76bd6347c87.jpg"}, {"name": "정말 많이 푸짐한 김치찌개 (대)", "price": 39900, "priceText": "4~5인분", "desc": "공기밥3개제공", "badge": "", "soldOut": false, "localImg": "img/e76bd6347c87.jpg"}, {"name": "정말 많이 푸짐한 김치찌개 (대) 단품 공기밥제공x", "price": 38500, "priceText": "4~5인", "desc": "자글자글 끓여 국물까지 진하게 우러낸 뒤 여럿이 떠먹는 대 크기 김치찌개 한 냄비", "badge": "", "soldOut": false, "localImg": "img/e76bd6347c87.jpg"}]}, {"name": "한그릇 전용", "items": [{"name": "한그릇 김치찜", "price": 12000, "priceText": "정가 17,900원 / 픽업 17,900원", "desc": "", "badge": "인기, 한그릇할인", "soldOut": true, "localImg": "img/26e1ffe74a76.jpg"}, {"name": "[반마리] 순살 닭다리살 양념치킨+떡 튀김", "price": 17900, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": ""}]}, {"name": "사이드", "items": [{"name": "공기밥", "price": 1000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/3d76c8eedc1a.jpg"}]}, {"name": "음료", "items": [{"name": "코카 콜라 제로 500", "price": 2500, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/3dcdb19ef462.jpg"}, {"name": "코카 콜라 500", "price": 2500, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/fc1ae055c597.jpg"}, {"name": "스프라이트 500", "price": 2500, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/58136945bbbb.jpg"}]}], "shortName": "김치찜연구소"}, {"shopId": 14965895, "shopName": "김경영 찜닭연구소", "hours": "월~일 10:00~익일 03:00", "baeminUrl": null, "groups": [{"name": "[대표메뉴] 열심히 연구한 정말 푸짐한 찜닭", "items": [{"name": "닭다리살100% 푸짐한 간장 찜닭+음료500", "price": 28900, "priceText": "소(600g) 28,900원 (픽업 23,900원) / 중(800g) 34,900원 / 대(1kg) 40,900원", "desc": "닭다리살+감자+당근+떡볶이떡+치즈떡+메추리알+넓적당면+물만두+치킨무+음료500 [공기밥미제공]", "badge": "인기, 사장님추천", "soldOut": false, "localImg": "img/82af52752460.jpg"}, {"name": "닭다리살100% 푸짐한 고추장 찜닭+음료500", "price": 28900, "priceText": "소(600g) 28,900원 (픽업 24,900원) / 중(800g) 34,900원 / 대(1kg) 40,900원", "desc": "닭다리살+감자+당근+떡볶이떡+치즈떡+메추리알+넓적당면+물만두+치킨무+음료500 [공기밥 미제공]", "badge": "사장님추천", "soldOut": false, "localImg": "img/e1d65c6e9e43.jpg"}, {"name": "순살간장찜닭+순살고추장 찜닭+음료500 2개", "price": 56900, "priceText": "4~6인분 소+소 56,900원 / 6~8인분 중+중 68,900원 / 8~10인분 대+대 80,900원", "desc": "닭다리살+감자+당근+떡볶이떡+치즈떡+메추리알+넓적당면+물만두+치킨무2개 +음료500 2개 제공 [공기밥미제공]", "badge": "사장님추천", "soldOut": false, "localImg": "img/00be79e98fb9.jpg"}]}, {"name": "정말 자신 있는 수제 100%닭다리살 치킨", "items": [{"name": "[두마리]닭다리살 100% 순살 치킨 2마리+콜라500", "price": 32900, "priceText": "[두마리]닭다리살100% 순살 치킨", "desc": "푸짐한 닭다리살 100% 순살 치킨 두마리와 콜라500ml", "badge": "사장님추천", "soldOut": false, "localImg": "img/9c329228cd28.jpg"}, {"name": "[한마리]닭다리살100% 순살치킨+콜라500", "price": 22900, "priceText": "푸짐한 닭다리살100%치킨 한마리", "desc": "푸짐한 닭다리살 100% 순살치킨 한마리와 콜라 500ml", "badge": "인기", "soldOut": false, "localImg": "img/89a9fe2bdaa7.jpg"}, {"name": "[한마리]닭다리살 100% 순살양념치킨+콜라500", "price": 23900, "priceText": "한마리", "desc": "치킨무+콜라 500ml 기본제공", "badge": "", "soldOut": false, "localImg": "img/9401375f9340.jpg"}, {"name": "[한마리]닭다리살100%반반순살치킨+콜라500", "price": 24900, "priceText": "[한마리]닭다리살100% 순살반반치킨", "desc": "치킨무+콜라500ml", "badge": "", "soldOut": false, "localImg": "img/3744c5616cec.jpg"}, {"name": "[3마리]닭다리살 100% 순살 치킨 3마리+콜라500", "price": 44900, "priceText": "닭다리살 100% 순살 치킨 3마리", "desc": "푸짐한 닭다리살 100% 순살치킨 세마리와 콜라500", "badge": "", "soldOut": false, "localImg": "img/3fcb9afa50e7.jpg"}, {"name": "[4마리]닭다리살 100% 순살 치킨 4마리+콜라500", "price": 57900, "priceText": "", "desc": "[4마리]닭다리살 100% 순살 치킨 4마리+콜라500", "badge": "", "soldOut": false, "localImg": "img/ffbf690e786d.jpg"}]}, {"name": "사이드 메뉴", "items": [{"name": "웨지감자", "price": 3000, "priceText": "웨지감자 3,000원 / 웨지감자 두배 6,000원 / 웨지감자 3배 9,000원", "desc": "", "badge": "", "soldOut": false, "localImg": "img/0d94e3373472.jpg"}, {"name": "야끼만두 5개", "price": 3000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/6efb3c2339f0.jpg"}, {"name": "김말이 5개", "price": 3000, "priceText": "김말이", "desc": "", "badge": "", "soldOut": false, "localImg": "img/a526afc2d8c6.jpg"}, {"name": "공기밥", "price": 1000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/3d76c8eedc1a.jpg"}]}, {"name": "음료", "items": [{"name": "스프라이트 500", "price": 2500, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/58136945bbbb.jpg"}, {"name": "코카 콜라 500", "price": 2500, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/fc1ae055c597.jpg"}, {"name": "코카 콜라 제로 500", "price": 2500, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/3dcdb19ef462.jpg"}]}, {"name": "한그릇 전용 [단품]", "items": [{"name": "[반마리]순살닭다리 양념치킨+웨지+떡", "price": 17900, "priceText": "반마리 치킨무 x", "desc": "반마리 양념치킨 치킨무 x", "badge": "", "soldOut": false, "localImg": "img/f4138c4c925a.jpg"}, {"name": "[반마리]순살닭다리 크리미 양파치킨", "price": 17900, "priceText": "", "desc": "", "badge": "", "soldOut": true, "localImg": "img/33830acc0746.jpg"}]}], "shortName": "찜닭연구소"}, {"shopId": 14843749, "shopName": "김경영요리연구소", "hours": "월~일 10:00~익일 03:00", "baeminUrl": null, "groups": [{"name": "[가성비세트 메뉴]", "items": [{"name": "[한마리]닭다리살 100% 순살양념치킨+콜라500", "price": 23900, "priceText": "한마리", "desc": "치킨무+콜라 500ml 기본제공", "badge": "인기, 사장님추천", "soldOut": false, "localImg": "img/9401375f9340.jpg"}, {"name": "[한마리]닭다리살100%반반순살치킨+콜라500", "price": 24900, "priceText": "[한마리]닭다리살100% 순살반반치킨", "desc": "치킨무+콜라500ml", "badge": "인기", "soldOut": false, "localImg": "img/3744c5616cec.jpg"}, {"name": "[두마리]닭다리살 100% 순살 치킨 2마리+콜라500", "price": 32900, "priceText": "[두마리]닭다리살100% 순살 치킨", "desc": "푸짐한 닭다리살 100% 순살 치킨 두마리와 콜라500ml", "badge": "인기", "soldOut": false, "localImg": "img/9c329228cd28.jpg"}, {"name": "[3마리]닭다리살 100% 순살 치킨 3마리+콜라500", "price": 44900, "priceText": "닭다리살 100% 순살 치킨 3마리", "desc": "푸짐한 닭다리살 100% 순살치킨 세마리와 콜라500", "badge": "", "soldOut": false, "localImg": "img/3fcb9afa50e7.jpg"}, {"name": "[한마리]닭다리살100% 순살치킨+콜라500", "price": 22900, "priceText": "푸짐한 닭다리살100%치킨 한마리", "desc": "푸짐한 닭다리살 100% 순살치킨 한마리와 콜라 500ml", "badge": "", "soldOut": false, "localImg": "img/89a9fe2bdaa7.jpg"}, {"name": "[4마리]닭다리살 100% 순살 치킨 4마리+콜라500", "price": 57900, "priceText": "", "desc": "[4마리]닭다리살 100% 순살 치킨 4마리+콜라500", "badge": "", "soldOut": false, "localImg": "img/ffbf690e786d.jpg"}]}, {"name": "정성을 다해 조리하는 수제 김치찜 메뉴", "items": [{"name": "정말 푸짐한 김치찜(중) 단품 공기밥제공x", "price": 30900, "priceText": "3인분", "desc": "양념이 깊게 배도록 푹 쪄 여럿이 둘러앉아 덜어 먹기 좋게 중 크기로 담아낸 김치찜", "badge": "", "soldOut": false, "localImg": "img/26e1ffe74a76.jpg"}, {"name": "정말 푸짐한 김치찜(중)", "price": 31900, "priceText": "3~4인", "desc": "본품+공기밥3개 제공", "badge": "", "soldOut": false, "localImg": "img/046282bfda94.jpg"}, {"name": "정말 많이 푸짐한 김치찜 (대) 단품 공기밥제공x", "price": 38500, "priceText": "4~5인", "desc": "푹 익도록 쪄 여러 사람이 함께 나눠 먹도록 대 크기로 푸짐하게 담아낸 김치찜 한 냄비", "badge": "", "soldOut": false, "localImg": "img/26e1ffe74a76.jpg"}, {"name": "정말 많이 푸짐한 김치찜 (대)", "price": 39900, "priceText": "4~5인", "desc": "본품+공기밥3개 제공", "badge": "", "soldOut": false, "localImg": "img/f00a3ae53731.jpg"}, {"name": "많이 푸짐한 김치찌개 (중) 단품 공기밥제공x", "price": 29500, "priceText": "3~4인분", "desc": "국물이 얼큰하게 우러나도록 끓여 셋이 나눠 떠먹기 좋은 중 크기 김치찌개 한 냄비", "badge": "", "soldOut": false, "localImg": "img/e76bd6347c87.jpg"}, {"name": "많이 푸짐한 김치찌개 (중)", "price": 31000, "priceText": "3~4인분", "desc": "뜨끈한 국물이 진하게 우러나도록 끓여 밥과 함께 떠먹는 중 크기 김치찌개 한 뚝배기", "badge": "", "soldOut": false, "localImg": "img/17f77f93f36b.jpg"}, {"name": "정말 많이 푸짐한 김치찌개 (대) 단품 공기밥제공x", "price": 38500, "priceText": "4~5인", "desc": "자글자글 끓여 국물까지 진하게 우러낸 뒤 여럿이 떠먹는 대 크기 김치찌개 한 냄비", "badge": "", "soldOut": false, "localImg": "img/e76bd6347c87.jpg"}, {"name": "정말 많이 푸짐한 김치찌개 (대)", "price": 39900, "priceText": "4~5인분", "desc": "공기밥3개제공", "badge": "", "soldOut": false, "localImg": "img/e76bd6347c87.jpg"}]}, {"name": "정성을 다해 조리하는 수제 찜닭", "items": [{"name": "순살간장찜닭+순살고추장 찜닭+음료500 2개", "price": 56900, "priceText": "4~6인분 소+소 56,900원 / 6~8인분 중+중 68,900원 / 8~10인분 대+대 80,900원", "desc": "닭다리살+감자+당근+떡볶이떡+치즈떡+메추리알+넓적당면+물만두+치킨무2개 +음료500 2개 제공 [공기밥미제공]", "badge": "", "soldOut": false, "localImg": "img/00be79e98fb9.jpg"}, {"name": "닭다리살100% 푸짐한 고추장 찜닭+음료500", "price": 28900, "priceText": "소(600g) 28,900원 (픽업 24,900원) / 중(800g) 34,900원 / 대(1kg) 40,900원", "desc": "닭다리살+감자+당근+떡볶이떡+치즈떡+메추리알+넓적당면+물만두+치킨무+음료500 [공기밥 미제공]", "badge": "", "soldOut": false, "localImg": "img/e1d65c6e9e43.jpg"}, {"name": "닭다리살100% 푸짐한 간장 찜닭+음료500", "price": 28900, "priceText": "소(600g) 28,900원 (픽업 23,900원) / 중(800g) 34,900원 / 대(1kg) 40,900원", "desc": "닭다리살+감자+당근+떡볶이떡+치즈떡+메추리알+넓적당면+물만두+치킨무+음료500 [공기밥미제공]", "badge": "", "soldOut": false, "localImg": "img/82af52752460.jpg"}]}, {"name": "사이드", "items": [{"name": "웨지감자", "price": 3000, "priceText": "웨지감자 3,000원 / 웨지감자 두배 6,000원 / 웨지감자 3배 9,000원", "desc": "", "badge": "", "soldOut": false, "localImg": "img/0d94e3373472.jpg"}, {"name": "야끼만두 5개", "price": 3000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/6efb3c2339f0.jpg"}, {"name": "김말이 5개", "price": 3000, "priceText": "김말이", "desc": "", "badge": "", "soldOut": false, "localImg": "img/a526afc2d8c6.jpg"}]}, {"name": "음료", "items": [{"name": "코카콜라제로500m", "price": 2500, "priceText": "펩시라임", "desc": "", "badge": "", "soldOut": false, "localImg": "img/3dcdb19ef462.jpg"}, {"name": "코카콜라500ml", "price": 2500, "priceText": "코카콜라", "desc": "", "badge": "", "soldOut": false, "localImg": "img/435fb24cb095.jpg"}, {"name": "스프라이트500ml", "price": 2500, "priceText": "스프라이트", "desc": "", "badge": "", "soldOut": false, "localImg": "img/b02ed0b5943b.jpg"}]}, {"name": "한그릇 전용 주문x 주문시 취소됩니다", "items": [{"name": "[왕푸짐 반마리] 순살 닭다리살 양념치킨+떡 튀김", "price": 11900, "priceText": "한마리 / 정가 17,900원 / 픽업 17,900원", "desc": "치킨무x", "badge": "인기, 한그릇할인", "soldOut": false, "localImg": "img/9401375f9340.jpg"}, {"name": "[왕푸짐 반마리] 순살 닭다리살 마늘간장 +떡 튀김", "price": 12000, "priceText": "[왕푸짐 반마리] 순살 닭다리 / 정가 17,900원 / 픽업 17,900원", "desc": "치킨무x", "badge": "한그릇할인", "soldOut": false, "localImg": "img/19a2f403e16e.jpg"}, {"name": "한그릇 김치찜", "price": 12000, "priceText": "정가 17,900원 / 픽업 17,900원", "desc": "", "badge": "한그릇할인", "soldOut": true, "localImg": "img/26e1ffe74a76.jpg"}, {"name": "[왕푸짐 반마리] 순살 닭다리살 양파크리미 +떡 튀김", "price": 12000, "priceText": "정가 17,900원 / 픽업 17,900원", "desc": "치킨무x", "badge": "인기, 한그릇할인", "soldOut": false, "localImg": "img/9e0eb41bde96.jpg"}]}], "shortName": "요리연구소"}, {"shopId": 14998861, "shopName": "야르분식 역북점", "hours": "월~일 10:00~익일 03:00", "baeminUrl": null, "groups": [{"name": "[오픈 특가 세트 10,000원 할인]", "items": [{"name": "[두마리] 순살 닭다리살 치킨 세트", "price": 38000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/c695b3421580.jpg"}, {"name": "순살치킨 + 떡볶이 + 모듬 튀김 세트", "price": 34000, "priceText": "", "desc": "치킨무+콜라 500ml", "badge": "인기", "soldOut": false, "localImg": ""}, {"name": "김치찜 + 순살 치킨 한마리 세트", "price": 32000, "priceText": "김치찜 소 + 치킨 한마리 32,000원 / 김치찜 중 + 치킨 한마리 45,000원 / 김치찜 대 + 치킨 한마리 55,000원", "desc": "", "badge": "", "soldOut": false, "localImg": ""}, {"name": "김치찜 + 떡볶이 + 모듬튀김 세트", "price": 28000, "priceText": "김치찜 소 + 떡볶이 + 모듬튀김 28,000원 / 김치찜 중 + 떡볶이 + 모듬튀김 41,000원 / 김치찜 대 + 떡볶이 + 모듬튀김 51,000원", "desc": "", "badge": "인기", "soldOut": false, "localImg": "img/5b0af6e60157.jpg"}]}, {"name": "[오픈 특가 세트 18,000 할인]", "items": [{"name": "[세마리]순살 닭다리살 치킨 세트", "price": 54000, "priceText": "", "desc": "닭강정 단품", "badge": "", "soldOut": false, "localImg": "img/d93c6aa518df.jpg"}, {"name": "치킨 한마리 + 치킨 한마리 + 떡볶이+ 모듬튀김 세트", "price": 50000, "priceText": "", "desc": "오뎅탕단품", "badge": "", "soldOut": false, "localImg": "img/992697269fe7.jpg"}, {"name": "김치찜 + 치킨 한마리 + 치킨 한마리 세트", "price": 48000, "priceText": "김치찜 소 + 치킨 두마리 48,000원 / 김치찜 중 + 치킨 두마리 61,000원 / 김치찜 대 + 치킨 두마리 71,000원", "desc": "치킨무1개 콜라1개", "badge": "", "soldOut": false, "localImg": "img/469b3f784a36.jpg"}]}, {"name": "닭다리살 순살 치킨", "items": [{"name": "순살 닭다리살 후라이드 치킨", "price": 24000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/c3e18e890b3e.jpg"}, {"name": "[강추]순살 닭다리살 양념 치킨", "price": 25000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/105fa149ff7a.jpg"}, {"name": "순살 닭다리살 마늘 간장 치킨", "price": 25000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/c66c5491a2a8.jpg"}, {"name": "순살 닭다리살 왕갈비 양념 치킨", "price": 25000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/57c996b17fb5.jpg"}, {"name": "[강추]순살 닭다리살 크림 양파 치킨", "price": 26000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/bfffafbab71e.jpg"}, {"name": "순살 닭다리살 양념 파닭", "price": 26000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/09aa0cb61035.jpg"}, {"name": "순살 닭다리살 마늘 간장 파닭", "price": 26000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/dbe44b472c48.jpg"}, {"name": "순살 닭다리살 왕갈비 양념 파닭", "price": 26000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/e5288b8e6c7c.jpg"}, {"name": "[반마리] 순살 닭다리살 양념치킨+떡 튀김", "price": 17900, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": ""}]}, {"name": "맵기 조절 가능 떡볶이 + 모듬 튀김 set", "items": [{"name": "매콤 마늘 떙초 떡볶이 +모듬튀김", "price": 21000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": ""}, {"name": "매콤 달콤 떡볶이 + 모듬튀김", "price": 20000, "priceText": "", "desc": "떡볶이 단품", "badge": "", "soldOut": false, "localImg": "img/fb49a16934a5.jpg"}]}, {"name": "[단품]맵기 조절 가능 떡볶이", "items": [{"name": "[단품] 매콤 마늘 떙초 떡볶이", "price": 16000, "priceText": "", "desc": "떡볶이 단품", "badge": "", "soldOut": false, "localImg": "img/7320baa1a0be.jpg"}, {"name": "[단품] 매콤 달콤 떡볶이", "price": 15000, "priceText": "", "desc": "떡볶이 단품", "badge": "인기, 사장님추천", "soldOut": false, "localImg": "img/8dae4b5c43b7.jpg"}]}, {"name": "정성 담은 김치찜", "items": [{"name": "푸짐한 삼겹 김치찜", "price": 18000, "priceText": "(소) 18,000원 / (중) 31,000원 / 대 41,000원", "desc": "", "badge": "", "soldOut": false, "localImg": "img/a0a563812b2c.jpg"}, {"name": "푸짐한 목살 김치찜", "price": 18000, "priceText": "소 18,000원 / 중 31,000원 / 대 41,000원", "desc": "", "badge": "", "soldOut": false, "localImg": ""}, {"name": "푸짐한 우삼겹 김치찜", "price": 19000, "priceText": "소 19,000원 / 중 32,000원 / 대 42,000원", "desc": "", "badge": "", "soldOut": false, "localImg": ""}, {"name": "푸짐한 두부 듬뿍 김치찜", "price": 18000, "priceText": "소(고기x) 18,000원 / 중(고기x) 31,000원 / 대(고기x) 41,000원", "desc": "김치+ 두부", "badge": "", "soldOut": false, "localImg": ""}]}, {"name": "음료", "items": [{"name": "코카 콜라 500", "price": 2500, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/fc1ae055c597.jpg"}, {"name": "코카 콜라 제로 500", "price": 2500, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/3dcdb19ef462.jpg"}, {"name": "스프라이트 500", "price": 2500, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/58136945bbbb.jpg"}]}, {"name": "사이드", "items": [{"name": "공기밥", "price": 1000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/477848902410.jpg"}, {"name": "야끼만두 5개", "price": 3000, "priceText": "", "desc": "", "badge": "", "soldOut": false, "localImg": "img/6efb3c2339f0.jpg"}, {"name": "김말이 5개", "price": 3000, "priceText": "김말이", "desc": "", "badge": "", "soldOut": false, "localImg": "img/a526afc2d8c6.jpg"}, {"name": "웨지감자", "price": 3000, "priceText": "웨지감자 3,000원 / 웨지감자 두배 6,000원 / 웨지감자 3배 9,000원", "desc": "", "badge": "", "soldOut": false, "localImg": "img/0d94e3373472.jpg"}, {"name": "야끼만두+김말이+웨지감자 세트", "price": 8000, "priceText": "야끼만두5+김말이5+웨지감자 8,000원 / 2배로 16,000원 / 3배로 23,000원", "desc": "", "badge": "", "soldOut": false, "localImg": ""}]}, {"name": "한그릇 전용", "items": [{"name": "[반마리]순살닭다리살 양념치킨", "price": 17900, "priceText": "", "desc": "치킨무x", "badge": "", "soldOut": false, "localImg": "img/d519c630e19c.jpg"}]}], "shortName": "야르분식"}];
+  var activeStoreIdx = 0;
+  var activeCat = '전체';
+  var query = '';
+
+  function formatWon(n) {
+    if (typeof n !== 'number' || isNaN(n)) return '';
+    return n.toLocaleString('ko-KR') + '원';
+  }
+
+  function renderBrands() {
+    var nav = document.getElementById('brandTabs');
+    nav.innerHTML = '';
+    STORES.forEach(function (st, idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'brand-btn' + (idx === activeStoreIdx ? ' active' : '');
+      b.textContent = st.shortName;
+      b.addEventListener('click', function () {
+        activeStoreIdx = idx;
+        activeCat = '전체';
+        render();
+      });
+      nav.appendChild(b);
+    });
+  }
+
+  function renderStoreInfo(st) {
+    var box = document.getElementById('storeInfo');
+    box.innerHTML = '';
+    var nm = document.createElement('div');
+    nm.className = 'info-name';
+    nm.textContent = st.shopName;
+    var hr = document.createElement('div');
+    hr.className = 'info-hours';
+    hr.textContent = '영업시간: ' + (st.hours || '월~일 10:00~익일 03:00');
+    box.appendChild(nm);
+    box.appendChild(hr);
+  }
+
+  function renderCats(st) {
+    var bar = document.getElementById('catChips');
+    bar.innerHTML = '';
+    var cats = ['전체'].concat(st.groups.map(function (g) { return g.name; }));
+    cats.forEach(function (name) {
+      var c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'chip' + (name === activeCat ? ' active' : '');
+      c.textContent = name;
+      c.addEventListener('click', function () {
+        activeCat = name;
+        renderCats(st);
+        renderList(st);
+      });
+      bar.appendChild(c);
+    });
+  }
+
+  function renderList(st) {
+    var main = document.getElementById('menuList');
+    main.innerHTML = '';
+    var q = query.trim().toLowerCase();
+    var totalShown = 0;
+
+    st.groups.forEach(function (g) {
+      if (activeCat !== '전체' && g.name !== activeCat) return;
+      var items = g.items.filter(function (it) {
+        if (!q) return true;
+        return (it.name || '').toLowerCase().indexOf(q) >= 0 ||
+               (it.desc || '').toLowerCase().indexOf(q) >= 0;
+      });
+      if (!items.length) return;
+      totalShown += items.length;
+
+      var sec = document.createElement('section');
+      sec.className = 'group-block';
+
+      var hd = document.createElement('div');
+      hd.className = 'group-title';
+      var t = document.createElement('span');
+      t.textContent = g.name;
+      var cnt = document.createElement('span');
+      cnt.className = 'group-count';
+      cnt.textContent = items.length + '개';
+      hd.appendChild(t);
+      hd.appendChild(cnt);
+      sec.appendChild(hd);
+
+      items.forEach(function (it) {
+        var card = document.createElement('article');
+        card.className = 'item-card' + (it.soldOut ? ' soldout' : '');
+
+        var th = document.createElement('div');
+        th.className = 'thumb';
+        if (it.localImg) {
+          var img = document.createElement('img');
+          img.src = it.localImg;
+          img.alt = it.name;
+          img.loading = 'lazy';
+          img.onerror = function () {
+            th.innerHTML = '🍽️';
+          };
+          th.appendChild(img);
+        } else {
+          th.textContent = '🍽️';
+        }
+        card.appendChild(th);
+
+        var body = document.createElement('div');
+        body.className = 'item-body';
+
+        var badges = [];
+        if (it.soldOut) badges.push({ t: '품절', cls: 'sold' });
+        if (it.badge) {
+          it.badge.split(/[,\s·]+/).forEach(function (bg) {
+            if (!bg) return;
+            badges.push({ t: bg, cls: (bg.indexOf('인기') >= 0 || bg.indexOf('할인') >= 0) ? 'hot' : '' });
+          });
+        }
+        if (badges.length) {
+          var brow = document.createElement('div');
+          brow.className = 'badges';
+          badges.forEach(function (b) {
+            var sp = document.createElement('span');
+            sp.className = 'badge' + (b.cls ? ' ' + b.cls : '');
+            sp.textContent = b.t;
+            brow.appendChild(sp);
+          });
+          body.appendChild(brow);
+        }
+
+        var nm = document.createElement('div');
+        nm.className = 'item-name';
+        nm.textContent = it.name;
+        body.appendChild(nm);
+
+        if (it.desc) {
+          var ds = document.createElement('div');
+          ds.className = 'item-desc';
+          ds.textContent = it.desc;
+          body.appendChild(ds);
+        }
+
+        var pr = document.createElement('div');
+        pr.className = 'item-price';
+        pr.textContent = formatWon(it.price);
+        body.appendChild(pr);
+
+        if (it.priceText) {
+          var opt = document.createElement('div');
+          opt.className = 'item-opt';
+          opt.textContent = it.priceText;
+          body.appendChild(opt);
+        }
+
+        card.appendChild(body);
+        sec.appendChild(card);
+      });
+
+      main.appendChild(sec);
+    });
+
+    if (!totalShown) {
+      var emp = document.createElement('div');
+      emp.className = 'empty';
+      emp.textContent = '검색 결과가 없어요.';
+      main.appendChild(emp);
+    }
+  }
+
+  function render() {
+    var st = STORES[activeStoreIdx];
+    renderBrands();
+    renderStoreInfo(st);
+    renderCats(st);
+    renderList(st);
+  }
+
+  document.getElementById('searchInput').addEventListener('input', function () {
+    query = this.value;
+    renderList(STORES[activeStoreIdx]);
+  });
+
+  var smsSheet = document.getElementById('smsSheet');
+  var _sb = document.getElementById('smsBtn'); if (_sb) _sb.addEventListener('click', function () {
+    smsSheet.classList.add('open');
+  });
+  document.getElementById('smsClose').addEventListener('click', function () {
+    smsSheet.classList.remove('open');
+  });
+  smsSheet.addEventListener('click', function (e) {
+    if (e.target === smsSheet) smsSheet.classList.remove('open');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
