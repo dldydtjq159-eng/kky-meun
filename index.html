@@ -510,6 +510,11 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
     </div>
 
     <div class="field">
+      <label class="field-label" for="orderDepositor">입금자명 <small>선택 · 다르면 적어주세요</small></label>
+      <input type="text" class="field-input" id="orderDepositor" placeholder="예: 홍길동">
+    </div>
+
+    <div class="field">
       <label class="field-label" for="orderPhone">연락처 <small>선택</small></label>
       <input class="field-input" id="orderPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000">
     </div>
@@ -938,10 +943,16 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
     return ' (' + option + ')';
   }
 
+  function currentClockText() {
+    var now = new Date();
+    return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  }
+
   function buildOrderMessage() {
     var addr = orderAddress.value.trim();
     var phone = orderPhone.value.trim();
     var req = orderRequest.value.trim();
+    var depositor = orderDepositor ? orderDepositor.value.trim() : '';
     var SEP = '━━━━━━━━━━━━━━';
     var lines = [];
     lines.push('📦 김경영 주문서');
@@ -982,7 +993,7 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
       lines.push(formatReserveText());
     } else {
       lines.push('⏰ 주문 구분');
-      lines.push('바로 주문');
+      lines.push('바로 주문 (' + currentClockText() + ' 기준)');
     }
     lines.push('');
     lines.push('🍴 수저 · 젓가락');
@@ -1001,6 +1012,9 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
     lines.push('🏦 입금 계좌');
     lines.push(ACCOUNT.bank + ' ' + ACCOUNT.number);
     lines.push('예금주 ' + ACCOUNT.owner);
+    if (depositor) {
+      lines.push('입금자명: ' + depositor);
+    }
     lines.push('(입금 확인 후 조리 시작)');
     return lines.join('\n');
   }
@@ -1205,7 +1219,19 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
     }
     if (reserveFields) reserveFields.hidden = (orderMode !== 'reserve');
     if (reserveError) reserveError.hidden = true;
-    if (orderMode === 'reserve') initReserveFields();
+    if (orderMode === 'reserve') {
+      initReserveFields();
+    } else if (resDate && resTime) {
+      // 바로 주문으로 돌아오면 날짜·시간을 현재 시각 기준으로 리셋
+      var now = new Date();
+      resDate.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      var hh = now.getHours();
+      var mm = now.getMinutes() < 30 ? '00' : '30';
+      var key = (hh < 3 ? '익일 ' : '') + String(hh).padStart(2, '0') + ':' + mm;
+      for (var i = 0; i < resTime.options.length; i++) {
+        if (resTime.options[i].value === key) { resTime.selectedIndex = i; break; }
+      }
+    }
     updatePreview();
   }
 
@@ -1716,6 +1742,7 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
   var addressError = document.getElementById('addressError');
   var orderPhone = document.getElementById('orderPhone');
   var orderRequest = document.getElementById('orderRequest');
+  var orderDepositor = document.getElementById('orderDepositor');
   var orderPreview = document.getElementById('orderPreview');
   var copyOrderBtn = document.getElementById('copyOrderBtn');
   var copyAccountBtn = document.getElementById('copyAccountBtn');
@@ -1781,6 +1808,7 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
   });
   orderPhone.addEventListener('input', updatePreview);
   orderRequest.addEventListener('input', updatePreview);
+  if (orderDepositor) orderDepositor.addEventListener('input', updatePreview);
 
   optionClose.addEventListener('click', closeOptionSheet);
   optionSheet.addEventListener('click', function (e) {
