@@ -556,6 +556,8 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
   var activeCat = '전체';
   var query = '';
   var CART_KEY = 'kky_meun_cart_v1';
+  var CART_TS_KEY = 'kky_meun_cart_ts_v1';
+  var CART_TTL_MS = 30 * 60 * 1000;
   var ACCOUNT = { bank: '카카오뱅크', number: '3333074877617', owner: '이용섭' };
   var orderUtensil = 'O';
   var cart = loadCart();
@@ -576,8 +578,21 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
     return shopId + '::' + name + '::' + (option || '') + '::' + ck;
   }
 
+  function isCartExpired() {
+    try {
+      var ts = Number(localStorage.getItem(CART_TS_KEY) || '0');
+      if (!ts) return false;
+      return (Date.now() - ts) >= CART_TTL_MS;
+    } catch (e) { return false; }
+  }
+
   function loadCart() {
     try {
+      if (isCartExpired()) {
+        localStorage.removeItem(CART_KEY);
+        localStorage.removeItem(CART_TS_KEY);
+        return [];
+      }
       var raw = localStorage.getItem(CART_KEY);
       if (!raw) return [];
       var arr = JSON.parse(raw);
@@ -608,8 +623,29 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
   }
 
   function saveCart() {
-    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      if (cart.length > 0) {
+        localStorage.setItem(CART_TS_KEY, String(Date.now()));
+      } else {
+        localStorage.removeItem(CART_TS_KEY);
+      }
+    } catch (e) {}
   }
+
+  function checkCartExpiry() {
+    if (!cart.length || !isCartExpired()) return;
+    cart = [];
+    saveCart();
+    syncUI();
+    try { closeOrder(); } catch (e) {}
+    try { showToast('30분이 지나 장바구니가 자동으로 비워졌어요'); } catch (e) {}
+  }
+
+  setInterval(checkCartExpiry, 30000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) checkCartExpiry();
+  });
 
   function cartCount() {
     return cart.reduce(function (s, e) { return s + e.qty; }, 0);
