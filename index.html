@@ -733,6 +733,12 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
   }
 
   /* ── 주문하기 시트 ── */
+  function optionSuffix(option) {
+    if (!option) return '';
+    if (option.charAt(0) === '(' && option.charAt(option.length - 1) === ')') return ' ' + option;
+    return ' (' + option + ')';
+  }
+
   function buildOrderMessage() {
     var addr = orderAddress.value.trim();
     var phone = orderPhone.value.trim();
@@ -741,8 +747,7 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
     lines.push('[김경영 통합 메뉴판 주문]');
     lines.push('');
     cart.forEach(function (e) {
-      var opt = e.option ? ' (' + e.option + ')' : '';
-      var line = '- ' + (e.shopName || e.shopShort) + ' / ' + e.name + opt + ' x' + e.qty + ' - ' + formatWon(e.price * e.qty);
+      var line = '- ' + (e.shopName || e.shopShort) + ' / ' + e.name + optionSuffix(e.option) + ' x' + e.qty + ' - ' + formatWon(e.price * e.qty);
       if (e.memo) line += ' (요청: ' + e.memo + ')';
       lines.push(line);
     });
