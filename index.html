@@ -416,10 +416,17 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
 .dock .cta { height: 52px; font-size: 15.5px; }
 .dock .cta.sms { font-weight: 800; }
 .res-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+.res-grid[hidden] { display: none; }
+.res-col label { display: block; font-size: 11px; font-weight: 700; color: var(--quiet); margin-bottom: 4px; }
 .res-grid input[type="date"], .res-grid select {
   width: 100%; height: 46px; border: 1px solid var(--fill); border-radius: 12px;
   background: var(--fill); color: var(--text); padding: 0 12px; font: inherit; font-size: 14px; font-weight: 600;
 }
+.now-badge {
+  margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+  background: var(--fill); color: var(--text); font-size: 13px; font-weight: 700;
+}
+.now-badge[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -502,9 +509,16 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
         <button type="button" class="tog-btn active" id="modeNow" data-mode="now" aria-pressed="true">바로 주문</button>
         <button type="button" class="tog-btn" id="modeReserve" data-mode="reserve" aria-pressed="false">예약 주문 <small>(날짜·시간)</small></button>
       </div>
+      <div class="now-badge" id="nowTimeBadge">바로 주문 · 현재 시각 불러오는 중...</div>
       <div class="res-grid" id="reserveFields" hidden>
-        <input type="date" id="resDate" aria-label="예약 날짜">
-        <select id="resTime" aria-label="예약 시간"></select>
+        <div class="res-col">
+          <label for="resDate">예약 날짜</label>
+          <input type="date" id="resDate" aria-label="예약 날짜">
+        </div>
+        <div class="res-col">
+          <label for="resTime">예약 시간</label>
+          <select id="resTime" aria-label="예약 시간"></select>
+        </div>
       </div>
       <div class="field-error" id="reserveError" hidden>예약 날짜를 선택해 주세요.</div>
     </div>
@@ -945,7 +959,18 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
 
   function currentClockText() {
     var now = new Date();
-    return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    var y = now.getFullYear();
+    var m = String(now.getMonth() + 1).padStart(2, '0');
+    var d = String(now.getDate()).padStart(2, '0');
+    var hh = String(now.getHours()).padStart(2, '0');
+    var mm = String(now.getMinutes()).padStart(2, '0');
+    return y + '-' + m + '-' + d + ' ' + hh + ':' + mm;
+  }
+
+  function updateNowBadge() {
+    if (nowTimeBadge) {
+      nowTimeBadge.textContent = '바로 주문 · 현재 ' + currentClockText() + ' 기준';
+    }
   }
 
   function buildOrderMessage() {
@@ -993,7 +1018,7 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
       lines.push(formatReserveText());
     } else {
       lines.push('⏰ 주문 구분');
-      lines.push('바로 주문 (' + currentClockText() + ' 기준)');
+      lines.push('바로 주문 (' + currentClockText() + ')');
     }
     lines.push('');
     lines.push('🍴 수저 · 젓가락');
@@ -1080,6 +1105,7 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
     if (!cart.length) return;
     addressError.hidden = true;
     orderAddress.classList.remove('invalid');
+    updateNowBadge();
     renderOrderSheet();
     orderSheet.classList.add('open');
     syncScrollLock();
@@ -1218,18 +1244,21 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
       modeReserve.setAttribute('aria-pressed', isRes ? 'true' : 'false');
     }
     if (reserveFields) reserveFields.hidden = (orderMode !== 'reserve');
+    if (nowTimeBadge) nowTimeBadge.hidden = (orderMode === 'reserve');
     if (reserveError) reserveError.hidden = true;
     if (orderMode === 'reserve') {
       initReserveFields();
-    } else if (resDate && resTime) {
-      // 바로 주문으로 돌아오면 날짜·시간을 현재 시각 기준으로 리셋
-      var now = new Date();
-      resDate.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-      var hh = now.getHours();
-      var mm = now.getMinutes() < 30 ? '00' : '30';
-      var key = (hh < 3 ? '익일 ' : '') + String(hh).padStart(2, '0') + ':' + mm;
-      for (var i = 0; i < resTime.options.length; i++) {
-        if (resTime.options[i].value === key) { resTime.selectedIndex = i; break; }
+    } else {
+      updateNowBadge();
+      if (resDate && resTime) {
+        var now = new Date();
+        resDate.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        var hh = now.getHours();
+        var mm = now.getMinutes() < 30 ? '00' : '30';
+        var key = (hh < 3 ? '익일 ' : '') + String(hh).padStart(2, '0') + ':' + mm;
+        for (var i = 0; i < resTime.options.length; i++) {
+          if (resTime.options[i].value === key) { resTime.selectedIndex = i; break; }
+        }
       }
     }
     updatePreview();
@@ -1756,6 +1785,7 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
   if (_ux) utensilBtns.push(_ux);
   var modeNow = document.getElementById('modeNow');
   var modeReserve = document.getElementById('modeReserve');
+  var nowTimeBadge = document.getElementById('nowTimeBadge');
   var reserveFields = document.getElementById('reserveFields');
   var resDate = document.getElementById('resDate');
   var resTime = document.getElementById('resTime');
@@ -1791,6 +1821,8 @@ body.has-cart .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom));
   });
   setUtensil('O');
   initReserveFields();
+  updateNowBadge();
+  setOrderMode('now');
   if (modeNow) modeNow.addEventListener('click', function () { setOrderMode('now'); });
   if (modeReserve) modeReserve.addEventListener('click', function () { setOrderMode('reserve'); });
   if (resDate) resDate.addEventListener('change', function () { if (reserveError) reserveError.hidden = true; updatePreview(); });
